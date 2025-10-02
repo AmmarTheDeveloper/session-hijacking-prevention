@@ -1,0 +1,44 @@
+When user logs in for first time:
+	if user id pass matched in db then
+	all the cookies are cleared (device ids)
+	session is regenerated means previous session is not valid now &  new session is assigned eg flask code (current_app.session_interface.regenerate(session)) which leads to logout of the user using the previous  session because it is now not valid & if hijacker is trying then he will be having new session & previous user can login & get new session
+	log in the user
+	store the user details in session
+	generate a one unique id & value using uuid
+	store it in the session as session_device_id & session_device_value
+	store the device_id & device_value in cookies as well
+	generate 10 new ids & values using uuid so that hijacker have to effort  to find the real device id because i'm checking session as well as device id & values
+	cookie expiry is set to 1 year it was a good amount of time that user will logout in one year if user doesn't logs out then cookie will be not cleared but not valid after one year but user can relogin then the previous cookies will be cleared & new will be generated
+	return the response
+
+When user logs out:
+	clear &  invalidate session
+	clear cookies
+	logout user
+	logout the user send the response
+	
+On Every Request (Except login get & post methods & static files url):
+	If user is not logged in check by session:
+		if user is accessing authenticated page then again this method will be called & user will go forward but then the authentication middleware or filter will be called & user will be redirected to the login page
+		if user is accessing the login or register page then there will be no redirect he can access it
+	
+	If user is logged in:
+		then get device id from session
+		then get device value from the session
+		
+		if device id and device value is not present in the session means user is logged in before this feature was added:
+			this will help in production because user's are logged in and new feature is added so they will be not having device id & values in their session
+			so everything will work like it was before giving permission user to go forward but when user logs out & then again logs in then these steps will be followed
+		
+		get device value from cookies using the session device id
+		if device id doesn't exist in cookies:
+			then redirected to login page
+		else:
+			compare session device value & cookies device value if matched user can access what he wants
+			other wise user will be redirected to the login page
+	
+	
+	
+	
+	
+	
